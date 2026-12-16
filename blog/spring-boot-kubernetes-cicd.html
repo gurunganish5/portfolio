@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Shipping Spring Boot services with Docker, Kubernetes, and Jenkins | Anish Gurung</title>
+    <meta
+      name="description"
+      content="The delivery path Anish Gurung uses for Spring Boot financial services: JUnit gates, Docker images, Kubernetes rollouts, Jenkins, and Terraform on AWS."
+    />
+    <meta name="author" content="Anish Gurung" />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#030407" />
+    <link
+      rel="canonical"
+      href="https://USERNAME.github.io/anish-portfolio-website/blog/spring-boot-kubernetes-cicd.html"
+    />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Anish Gurung" />
+    <meta
+      property="og:title"
+      content="Shipping Spring Boot services with Docker, Kubernetes, and Jenkins"
+    />
+    <meta
+      property="og:description"
+      content="Tests, images, and rolling deploys for Java services on financial platforms."
+    />
+    <meta
+      property="og:url"
+      content="https://USERNAME.github.io/anish-portfolio-website/blog/spring-boot-kubernetes-cicd.html"
+    />
+    <meta
+      property="og:image"
+      content="https://USERNAME.github.io/anish-portfolio-website/assets/og-cover.svg"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="Shipping Spring Boot services with Docker, Kubernetes, and Jenkins"
+    />
+    <meta
+      name="twitter:description"
+      content="A delivery path reused from Vanguard through the Federal Reserve Bank of Dallas."
+    />
+    <meta
+      name="twitter:image"
+      content="https://USERNAME.github.io/anish-portfolio-website/assets/og-cover.svg"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
+    <link rel="stylesheet" href="../styles.css" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "BlogPosting",
+        "headline": "Shipping Spring Boot services with Docker, Kubernetes, and Jenkins",
+        "description": "How Spring Boot financial services move from a test gate to a Kubernetes rollout.",
+        "author": {
+          "@type": "Person",
+          "name": "Anish Gurung",
+          "url": "https://USERNAME.github.io/anish-portfolio-website/"
+        },
+        "datePublished": "2026-11-18",
+        "dateModified": "2026-11-18",
+        "mainEntityOfPage": "https://USERNAME.github.io/anish-portfolio-website/blog/spring-boot-kubernetes-cicd.html"
+      }
+    </script>
+  </head>
+  <body class="article-body">
+    <div class="background-noise" aria-hidden="true"></div>
+    <div class="background-grid" aria-hidden="true"></div>
+    <header class="article-header-simple">
+      <div class="identity">
+        <div class="monogram">AG</div>
+        <div>
+          <p class="eyebrow">Anish Gurung</p>
+          <p class="title">Senior Full Stack Java Engineer</p>
+        </div>
+      </div>
+      <a class="contact-chip" href="../index.html#blog">← All blogs</a>
+    </header>
+    <main class="article-shell">
+      <div class="article-layout">
+        <article class="article-content">
+          <p class="eyebrow">Delivery · Java services · AWS</p>
+          <h1>Shipping Spring Boot services with Docker, Kubernetes, and Jenkins</h1>
+          <p class="article-summary">
+            The release path I trust for financial services is short on purpose:
+            tests fail the build, Docker is the artifact, Kubernetes rolls the
+            pods, and Jenkins (or GitLab CI) is the only thing allowed to push.
+            That path shows up from Vanguard through JPMorgan Chase to my
+            current work at the Federal Reserve Bank of Dallas.
+          </p>
+          <div class="article-meta">
+            <span>Author: Anish Gurung</span>
+            <span>Nov 2026</span>
+            <span>6 min read</span>
+          </div>
+          <div class="stat-grid">
+            <div class="stat-pill"><strong>JUnit</strong><span>gates the image</span></div>
+            <div class="stat-pill"><strong>Docker</strong><span>is the deploy unit</span></div>
+            <div class="stat-pill"><strong>Rolling</strong><span>deploys on Kubernetes</span></div>
+          </div>
+
+          <section class="article-section" id="path">
+            <h2>One path, several employers</h2>
+            <p>
+              The tools changed names. The order did not.
+            </p>
+            <div class="flow-steps">
+              <div class="flow-step">
+                <strong>01 Test</strong>
+                <p>JUnit, and Mockito where the service has collaborators. PowerMock where the older suites already used it.</p>
+              </div>
+              <div class="flow-step">
+                <strong>02 Image</strong>
+                <p>Maven or Gradle produces a Spring Boot jar. Docker packages that jar. Nothing else gets deployed.</p>
+              </div>
+              <div class="flow-step">
+                <strong>03 Push</strong>
+                <p>Jenkins, GitLab CI, or the internal registry. The cluster pulls an image it can name.</p>
+              </div>
+              <div class="flow-step">
+                <strong>04 Roll</strong>
+                <p>Kubernetes replaces pods. The previous version stays until the new one is up.</p>
+              </div>
+            </div>
+          </section>
+
+          <section class="article-section" id="jpm">
+            <h2>Where this was explicit</h2>
+            <p>
+              At JPMorgan Chase every microservice on the mutual-fund platform
+              was containerized and deployed to Kubernetes. That gave horizontal
+              scaling and zero-downtime rolling deployments. Jenkins covered
+              build, test gating with JUnit and Mockito, the Docker push, and
+              the Kubernetes deploy. The release cycle got shorter because a
+              service could ship without waiting on the old batch window.
+            </p>
+            <p>
+              At Brown Brothers Harriman, Docker plus Jenkins and GitLab CI cut
+              deployment lead time for the custody services. I am not attaching
+              a percentage; the resume does not. The change was the same gate:
+              an image that had already passed tests.
+            </p>
+            <p>
+              At Vanguard, Gradle built the Spring Boot services, containerized
+              them, and pushed to an internal Docker registry, with AWS (EC2,
+              S3, RDS, Lambda) under the runtime. At M&amp;T Bank, Docker and
+              Jenkins sat next to the Oracle work. At USAA, Maven and Gradle
+              automated the builds before Kubernetes was part of my day.
+            </p>
+          </section>
+
+          <section class="article-section" id="now">
+            <h2>What I do with it now</h2>
+            <p>
+              At the Federal Reserve Bank of Dallas the services are still Java
+              and Spring Boot, the UI is Angular and TypeScript, and the cloud
+              is AWS. Terraform describes the infrastructure. CI/CD is part of
+              the job, on systems that are expected to stay up. Docker and
+              Kubernetes are in that environment for the same reason as before:
+              the artifact and the rollout should not be a manual copy.
+            </p>
+            <div class="callout warn">
+              Terraform does not replace the pipeline. It describes the AWS
+              pieces the pipeline deploys into. I keep those two changes in
+              separate reviews so a cluster tweak is not hidden inside an
+              application diff.
+            </div>
+          </section>
+
+          <section class="article-section" id="gates">
+            <h2>Gates worth keeping</h2>
+            <ul>
+              <li>A failing unit test stops the image. Integration tests cover the service layer, not only the controller.</li>
+              <li>The pipeline pushes the image. A laptop docker push is a bypass, not a hotfix.</li>
+              <li>Rolling updates are the default. A deploy that requires a full outage is a design bug on these systems.</li>
+              <li>SonarQube and CloudWatch tell you about the code and the running service. Splunk did that job for me at Vanguard when a failure crossed layers.</li>
+            </ul>
+            <p>
+              None of this is a platform product. It is the minimum I want
+              before a financial service takes traffic: a test that failed in
+              CI, an image I can roll back by tag, and infrastructure written
+              down in Terraform when the cloud is AWS.
+            </p>
+          </section>
+
+          <div class="article-footer"><p>Related reading</p></div>
+          <div class="related-posts">
+            <a href="event-driven-nav-processing.html"><span>NAV</span>Batch to Lambda and SQS</a>
+            <a href="oracle-plsql-tuning.html"><span>Oracle</span>PL/SQL on banking workloads</a>
+            <a href="../index.html#experience"><span>Resume</span>Experience timeline</a>
+          </div>
+        </article>
+        <aside class="article-toc">
+          <p>On this page</p>
+          <a href="#path">The path</a>
+          <a href="#jpm">Where it showed up</a>
+          <a href="#now">Current role</a>
+          <a href="#gates">Gates</a>
+        </aside>
+      </div>
+    </main>
+  </body>
+</html>

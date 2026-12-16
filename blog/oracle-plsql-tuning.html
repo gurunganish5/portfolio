@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tuning Oracle and PL/SQL on banking workloads | Anish Gurung</title>
+    <meta
+      name="description"
+      content="Execution plans, composite indexes, and PL/SQL behind a 35% query-time reduction at M&T Bank and custody reporting over millions of rows at Brown Brothers Harriman."
+    />
+    <meta name="author" content="Anish Gurung" />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#030407" />
+    <link
+      rel="canonical"
+      href="https://USERNAME.github.io/anish-portfolio-website/blog/oracle-plsql-tuning.html"
+    />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Anish Gurung" />
+    <meta property="og:title" content="Tuning Oracle and PL/SQL on banking workloads" />
+    <meta
+      property="og:description"
+      content="What actually moved query time on high-traffic Oracle tables and custody reports."
+    />
+    <meta
+      property="og:url"
+      content="https://USERNAME.github.io/anish-portfolio-website/blog/oracle-plsql-tuning.html"
+    />
+    <meta
+      property="og:image"
+      content="https://USERNAME.github.io/anish-portfolio-website/assets/og-cover.svg"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Tuning Oracle and PL/SQL on banking workloads" />
+    <meta
+      name="twitter:description"
+      content="Indexes, plans, and stored procedures from two banking roles."
+    />
+    <meta
+      name="twitter:image"
+      content="https://USERNAME.github.io/anish-portfolio-website/assets/og-cover.svg"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
+    <link rel="stylesheet" href="../styles.css" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "BlogPosting",
+        "headline": "Tuning Oracle and PL/SQL on banking workloads",
+        "description": "Query and stored-procedure work at M&T Bank and Brown Brothers Harriman.",
+        "author": {
+          "@type": "Person",
+          "name": "Anish Gurung",
+          "url": "https://USERNAME.github.io/anish-portfolio-website/"
+        },
+        "datePublished": "2026-11-18",
+        "dateModified": "2026-11-18",
+        "mainEntityOfPage": "https://USERNAME.github.io/anish-portfolio-website/blog/oracle-plsql-tuning.html"
+      }
+    </script>
+  </head>
+  <body class="article-body">
+    <div class="background-noise" aria-hidden="true"></div>
+    <div class="background-grid" aria-hidden="true"></div>
+    <header class="article-header-simple">
+      <div class="identity">
+        <div class="monogram">AG</div>
+        <div>
+          <p class="eyebrow">Anish Gurung</p>
+          <p class="title">Senior Full Stack Java Engineer</p>
+        </div>
+      </div>
+      <a class="contact-chip" href="../index.html#blog">← All blogs</a>
+    </header>
+    <main class="article-shell">
+      <div class="article-layout">
+        <article class="article-content">
+          <p class="eyebrow">M&amp;T Bank · Brown Brothers Harriman</p>
+          <h1>Tuning Oracle and PL/SQL on banking workloads</h1>
+          <p class="article-summary">
+            Two roles, one habit: read the execution plan before rewriting the
+            service. At M&amp;T Bank that cut query time by up to 35% on
+            high-traffic tables. At Brown Brothers Harriman the same habit kept
+            custody reports moving across millions of rows a day.
+          </p>
+          <div class="article-meta">
+            <span>Author: Anish Gurung</span>
+            <span>Nov 2026</span>
+            <span>7 min read</span>
+          </div>
+          <div class="stat-grid">
+            <div class="stat-pill"><strong>35%</strong><span>faster queries at M&amp;T</span></div>
+            <div class="stat-pill"><strong>Millions</strong><span>of custody rows daily at BBH</span></div>
+            <div class="stat-pill"><strong>Redis</strong><span>in front of hot reads at BBH</span></div>
+          </div>
+
+          <section class="article-section" id="where">
+            <h2>Where the time actually went</h2>
+            <p>
+              Document workflows at M&amp;T Bank and custody reporting at Brown
+              Brothers Harriman both looked like API problems at first. The
+              Spring Boot service was waiting on Oracle. Stored procedures,
+              triggers, and ad-hoc SQL were doing more work than the endpoint
+              in front of them.
+            </p>
+            <p>
+              I treated the database as part of the service design: schemas with
+              referential integrity, normalization, and an audit trail, then
+              procedures that matched how the API actually queried.
+            </p>
+          </section>
+
+          <section class="article-section" id="plan">
+            <h2>Plans, then indexes, then the SQL</h2>
+            <p>
+              The sequence that held up on both codebases:
+            </p>
+            <ol>
+              <li>Capture the statement the API really sends, not a simplified version from a ticket.</li>
+              <li>Read the execution plan. Look for full scans on the tables that grow every business day.</li>
+              <li>Add a composite index that matches the filter and join order, instead of a pile of single-column indexes.</li>
+              <li>Refactor the query or the procedure so it stops computing columns the caller never reads.</li>
+              <li>Re-check the plan. If the optimizer still ignores the index, the predicate is the bug.</li>
+            </ol>
+            <div class="callout">
+              At M&amp;T Bank this work — SQL, PL/SQL procedures, triggers, and
+              indexes — reduced execution time by up to 35% on high-traffic
+              transactional tables. “Up to” matters. Not every statement moved
+              that far. The ones on the hot tables did.
+            </div>
+          </section>
+
+          <section class="article-section" id="custody">
+            <h2>Custody reports are a different shape</h2>
+            <p>
+              At Brown Brothers Harriman the procedures, views, indexes, and
+              triggers supported institutional custody reporting and financial
+              reconciliation. Volume was millions of records a day. A report
+              that was fine in a test schema stalled once the date range covered
+              a real book of business.
+            </p>
+            <p>
+              Execution-plan analysis, composite indexes, and query refactoring
+              cut report generation time on those high-volume sets. I am not
+              putting a percentage on that one; the resume does not. The
+              practical change was the same as at M&amp;T: stop scanning the
+              whole history when the report asks for one account and one date
+              range.
+            </p>
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th>Workload</th>
+                  <th>What moved the time</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>M&amp;T transactional tables</td>
+                  <td>Procedures, triggers, indexes. Up to 35% faster.</td>
+                </tr>
+                <tr>
+                  <td>BBH custody reporting</td>
+                  <td>Plans, composite indexes, refactored SQL. Millions of rows daily.</td>
+                </tr>
+                <tr>
+                  <td>BBH API reads</td>
+                  <td>Redis caching plus the SQL work, which reduced API response times.</td>
+                </tr>
+              </tbody>
+            </table>
+          </section>
+
+          <section class="article-section" id="app">
+            <h2>The Java side still matters</h2>
+            <p>
+              Hibernate and Spring Data will happily issue the slow statement
+              you just tuned if the mapping fetches a graph the screen does not
+              show. On the custody platform I kept the ORM model aligned with
+              the procedures: the service calls the query it means, and Spring
+              Security (OAuth2/JWT) sits on the API so a faster query is not a
+              wider query.
+            </p>
+            <p>
+              At M&amp;T, JUnit, Mockito, and PowerMock covered the service
+              layer at 80%+. That coverage does not prove the plan is good. It
+              does keep a repository change from shipping when the procedure
+              contract breaks.
+            </p>
+            <div class="article-note">
+              JPMorgan Chase used the same Oracle and DB2 muscles for trade
+              extraction, NAV reporting, and reconciliation. The pattern is the
+              one above; the 40% figure on that role is NAV latency, not a SQL
+              percentage. I keep those numbers separate on purpose.
+            </div>
+          </section>
+
+          <section class="article-section" id="checks">
+            <h2>Checks I still run</h2>
+            <ul>
+              <li>Does the plan match the production volume, or only the empty test schema?</li>
+              <li>Does the composite index start with the most selective predicate the API always sends?</li>
+              <li>Does a trigger do work the service already does?</li>
+              <li>Is Redis hiding a query that is still wrong, or only skipping a query that is already cheap?</li>
+            </ul>
+          </section>
+
+          <div class="article-footer"><p>Related reading</p></div>
+          <div class="related-posts">
+            <a href="event-driven-nav-processing.html"><span>NAV</span>Batch to Lambda and SQS</a>
+            <a href="spring-boot-kubernetes-cicd.html"><span>Delivery</span>Docker, Kubernetes, and Jenkins</a>
+            <a href="../index.html#experience"><span>Resume</span>M&amp;T Bank and BBH</a>
+          </div>
+        </article>
+        <aside class="article-toc">
+          <p>On this page</p>
+          <a href="#where">Where time went</a>
+          <a href="#plan">Plans and indexes</a>
+          <a href="#custody">Custody reports</a>
+          <a href="#app">The Java side</a>
+          <a href="#checks">Checks</a>
+        </aside>
+      </div>
+    </main>
+  </body>
+</html>

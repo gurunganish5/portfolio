@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Replacing batch NAV runs with Lambda and SQS | Anish Gurung</title>
+    <meta
+      name="description"
+      content="How Anish Gurung helped move a JPMorgan Chase mutual-fund batch platform to Spring Boot services and AWS Lambda/SQS, cutting end-of-day NAV latency by over 40%."
+    />
+    <meta name="author" content="Anish Gurung" />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#030407" />
+    <link
+      rel="canonical"
+      href="https://USERNAME.github.io/anish-portfolio-website/blog/event-driven-nav-processing.html"
+    />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Anish Gurung" />
+    <meta property="og:title" content="Replacing batch NAV runs with Lambda and SQS" />
+    <meta
+      property="og:description"
+      content="Spring Boot services plus Lambda and SQS replaced synchronous batch triggers on a mutual-fund platform."
+    />
+    <meta
+      property="og:url"
+      content="https://USERNAME.github.io/anish-portfolio-website/blog/event-driven-nav-processing.html"
+    />
+    <meta
+      property="og:image"
+      content="https://USERNAME.github.io/anish-portfolio-website/assets/og-cover.svg"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Replacing batch NAV runs with Lambda and SQS" />
+    <meta
+      name="twitter:description"
+      content="What changed when end-of-day NAV stopped waiting on a synchronous batch trigger."
+    />
+    <meta
+      name="twitter:image"
+      content="https://USERNAME.github.io/anish-portfolio-website/assets/og-cover.svg"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
+    <link rel="stylesheet" href="../styles.css" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "BlogPosting",
+        "headline": "Replacing batch NAV runs with Lambda and SQS",
+        "description": "How a mutual-fund batch platform moved to Spring Boot services and event-driven AWS triggers.",
+        "author": {
+          "@type": "Person",
+          "name": "Anish Gurung",
+          "url": "https://USERNAME.github.io/anish-portfolio-website/"
+        },
+        "datePublished": "2026-11-18",
+        "dateModified": "2026-11-18",
+        "mainEntityOfPage": "https://USERNAME.github.io/anish-portfolio-website/blog/event-driven-nav-processing.html"
+      }
+    </script>
+  </head>
+  <body class="article-body">
+    <div class="background-noise" aria-hidden="true"></div>
+    <div class="background-grid" aria-hidden="true"></div>
+    <header class="article-header-simple">
+      <div class="identity">
+        <div class="monogram">AG</div>
+        <div>
+          <p class="eyebrow">Anish Gurung</p>
+          <p class="title">Senior Full Stack Java Engineer</p>
+        </div>
+      </div>
+      <a class="contact-chip" href="../index.html#blog">← All blogs</a>
+    </header>
+    <main class="article-shell">
+      <div class="article-layout">
+        <article class="article-content">
+          <p class="eyebrow">JPMorgan Chase · Mutual funds · Oct 2025 – Feb 2026</p>
+          <h1>Replacing batch NAV runs with Lambda and SQS</h1>
+          <p class="article-summary">
+            A legacy mutual-fund platform calculated net asset value at the end
+            of the day by kicking off mainframe batch. We broke that path into
+            Spring Boot services and let AWS Lambda and SQS start the work
+            instead of a synchronous trigger. End-of-day NAV calculation latency
+            dropped by over 40%.
+          </p>
+          <div class="article-meta">
+            <span>Author: Anish Gurung</span>
+            <span>Nov 2026</span>
+            <span>6 min read</span>
+          </div>
+          <div class="stat-grid">
+            <div class="stat-pill"><strong>40%+</strong><span>lower NAV latency</span></div>
+            <div class="stat-pill"><strong>Java 17</strong><span>Spring Boot 3</span></div>
+            <div class="stat-pill"><strong>Lambda + SQS</strong><span>instead of a batch trigger</span></div>
+          </div>
+
+          <section class="article-section" id="batch">
+            <h2>What the batch path cost</h2>
+            <p>
+              Trade lifecycle, NAV calculation, and reconciliation lived behind
+              one end-of-day run. Downstream steps waited on that run even when
+              they only needed a slice of the day’s activity. A failure late in
+              the batch pushed the whole close later. The mainframe job was the
+              clock.
+            </p>
+            <p>
+              The modernization was not a rewrite of fund accounting. It was a
+              split: keep the calculations correct, and stop forcing every
+              consumer to share one synchronous start.
+            </p>
+          </section>
+
+          <section class="article-section" id="split">
+            <h2>Services with a single job</h2>
+            <p>
+              We decomposed the batch into Spring Boot microservices with REST
+              APIs for trade lifecycle processing, NAV calculations, and
+              transaction reconciliation. Each service owned a narrow slice of
+              the close and could be deployed on its own.
+            </p>
+            <div class="flow-steps">
+              <div class="flow-step">
+                <strong>01 Trade lifecycle</strong>
+                <p>REST services for the events that feed the close.</p>
+              </div>
+              <div class="flow-step">
+                <strong>02 NAV</strong>
+                <p>Calculation no longer starts only when the whole batch is ready.</p>
+              </div>
+              <div class="flow-step">
+                <strong>03 Reconciliation</strong>
+                <p>A separate service, with the same accuracy bar as the batch.</p>
+              </div>
+              <div class="flow-step">
+                <strong>04 Documents</strong>
+                <p>AWS Glue for ETL, S3 for auditable trade and compliance files.</p>
+              </div>
+            </div>
+            <p>
+              Oracle and DB2 stayed in the path. The win on latency was not
+              “leave the database.” It was smaller services plus SQL and stored
+              procedures tuned for trade extraction, NAV reporting, and
+              end-of-day reconciliation.
+            </p>
+          </section>
+
+          <section class="article-section" id="events">
+            <h2>Lambda and SQS as the trigger</h2>
+            <p>
+              Synchronous batch triggers were replaced with event-driven
+              pipelines on AWS Lambda and SQS. A completed upstream step
+              published work. The next service consumed it when it was ready,
+              instead of sitting inside one long job. That decoupled downstream
+              services and made the close responsive to the data that had
+              actually arrived.
+            </p>
+            <div class="callout">
+              The resume number is specific: end-of-day NAV calculation latency
+              fell by over 40%. I am not claiming a throughput number or a
+              particular queue depth. The design change was the trigger model.
+            </div>
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th>Before</th>
+                  <th>After</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Mainframe batch owns the close</td>
+                  <td>Spring Boot services own a slice each</td>
+                </tr>
+                <tr>
+                  <td>Next step starts when the job says so</td>
+                  <td>SQS carries the handoff; Lambda reacts</td>
+                </tr>
+                <tr>
+                  <td>One deploy window for the batch</td>
+                  <td>Docker images on Kubernetes, rolling deploys</td>
+                </tr>
+              </tbody>
+            </table>
+          </section>
+
+          <section class="article-section" id="ship">
+            <h2>How it shipped</h2>
+            <p>
+              Every service was containerized with Docker and deployed to
+              Kubernetes so we could scale horizontally and roll out without
+              taking the close down. Jenkins ran the pipeline: build, JUnit and
+              Mockito as a gate, image push, then the Kubernetes deploy.
+            </p>
+            <p>
+              Advisors still needed a UI. React components using Hooks and the
+              Context API replaced older screens on the same platform. That work
+              sat beside the NAV path; it was not what produced the latency
+              number.
+            </p>
+          </section>
+
+          <section class="article-section" id="keep">
+            <h2>What I would keep</h2>
+            <ol>
+              <li>Give NAV, trades, and reconciliation their own services before changing the database.</li>
+              <li>Replace the batch trigger with a queue before adding more batch steps.</li>
+              <li>Leave accuracy checks in the reconciliation service. Speed without a reconcilable close is not a win.</li>
+              <li>Put JUnit and Mockito in the pipeline so a bad image never reaches the cluster.</li>
+            </ol>
+          </section>
+
+          <div class="article-footer"><p>Related reading</p></div>
+          <div class="related-posts">
+            <a href="oracle-plsql-tuning.html"><span>Oracle</span>Tuning PL/SQL on banking workloads</a>
+            <a href="spring-boot-kubernetes-cicd.html"><span>Delivery</span>Docker, Kubernetes, and Jenkins</a>
+            <a href="../index.html#experience"><span>Resume</span>JPMorgan Chase role</a>
+          </div>
+        </article>
+        <aside class="article-toc">
+          <p>On this page</p>
+          <a href="#batch">The batch path</a>
+          <a href="#split">Service split</a>
+          <a href="#events">Lambda and SQS</a>
+          <a href="#ship">How it shipped</a>
+          <a href="#keep">What to keep</a>
+        </aside>
+      </div>
+    </main>
+  </body>
+</html>

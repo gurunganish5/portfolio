@@ -1,0 +1,19 @@
+{
+  "name": "Anish Gurung — Senior Full Stack Java Engineer",
+  "short_name": "Anish Gurung",
+  "description": "Portfolio of Anish Gurung: Java, Spring Boot, Angular, React, and AWS for financial systems.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#030407",
+  "theme_color": "#030407",
+  "lang": "en",
+  "icons": [
+    {
+      "src": "assets/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
